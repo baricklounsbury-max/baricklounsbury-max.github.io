@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>熊张航 · 个人简历主页</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        background: #f7f7f2;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      async function boot() {
+        const response = await fetch("./personal_homepage_resume_enriched.jsx");
+        let source = await response.text();
+        source = source.replace(
+          'import React, { useMemo, useState } from "react";',
+          "const { useMemo, useState } = React;",
+        );
+        source = source.replace("export default function PersonalHomepage()", "function PersonalHomepage()");
+        source += "\nReactDOM.createRoot(document.getElementById('root')).render(<PersonalHomepage />);";
+        const compiled = Babel.transform(source, { presets: ["react"] }).code;
+        const script = document.createElement("script");
+        script.text = compiled;
+        document.body.appendChild(script);
+      }
+
+      boot().catch((error) => {
+        document.getElementById("root").innerHTML =
+          '<div style="padding:24px;font-family:sans-serif"><h1>页面加载失败</h1><p>' +
+          error.message +
+          "</p></div>";
+      });
+    </script>
+  </body>
+  </html>
